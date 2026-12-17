@@ -28,6 +28,7 @@ class ModuleManager(private val session: GameSession) {
 		registerModule(ModuleTextSpoof())
 		registerModule(ModuleTeams)
 		registerModule(ModuleAntiBot)
+		registerModule(ModuleInfiniteAura())
 		registerModule(ModuleTPFly())
 		registerModule(ModuleGodMode())
 		registerModule(ModuleCriticalHit())

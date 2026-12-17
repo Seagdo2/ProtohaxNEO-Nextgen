@@ -18,14 +18,36 @@ repositories {
 configurations {
     embed
     implementation.extendsFrom(embed)
+
+    // 与 CloudburstMC/Protocol 3.0 分支（commit 94107b56, 2026-12-14）发布的最新快照保持一致：
+    // bedrock-connection / bedrock-codec / common = 3.0.0.Beta15-20261214.154523-9
+    // netty-transport-raknet / netty-transport-common = 1.1.0.CR4-SNAPSHOT
+    all {
+        exclude group: 'com.nukkitx', module: 'natives'
+        resolutionStrategy.eachDependency { details ->
+            if (details.requested.group == 'org.cloudburstmc.protocol') {
+                details.useVersion '3.0.0.Beta15-SNAPSHOT'
+            } else if (details.requested.group == 'org.cloudburstmc.netty' &&
+                    details.requested.name in ['netty-transport-raknet', 'netty-transport-common']) {
+                details.useVersion '1.1.0.CR4-SNAPSHOT'
+            }
+        }
+    }
 }
 
 dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.0")
 
+    // 所有 Cloudburst 协议库显式加入 shadowJar，避免传递依赖版本漂移导致模块/handler 读到不一致的包定义
     embed('org.cloudburstmc.protocol:bedrock-connection:3.0.0.Beta15-SNAPSHOT') {
         exclude group: 'com.nukkitx', module: 'natives'
     }
+    embed 'org.cloudburstmc.protocol:bedrock-codec:3.0.0.Beta15-SNAPSHOT'
+    embed('org.cloudburstmc.protocol:common:3.0.0.Beta15-SNAPSHOT') {
+        exclude group: 'com.nukkitx', module: 'natives'
+    }
+    embed 'org.cloudburstmc.netty:netty-transport-raknet:1.1.0.CR4-SNAPSHOT'
+    embed 'org.cloudburstmc.netty:netty-transport-common:1.1.0.CR4-SNAPSHOT'
 
     embed 'com.google.code.gson:gson:2.10.1'
     embed 'io.github._0x9fff00.leveldb:leveldb:0.10'
